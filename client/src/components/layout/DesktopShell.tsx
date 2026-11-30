@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { Badge } from '../ui/Badge';
+import { LogoMark } from '../ui/Logo';
 
 export interface NavItem {
   to: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   end?: boolean;
 }
 
@@ -29,31 +30,48 @@ export function DesktopShell({
   children,
 }: DesktopShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-[#E7E5E4]">
-      <div className="h-14 px-5 flex items-center justify-between border-b border-[#E7E5E4]">
-        <Link to="/" className="flex items-center gap-2 font-semibold text-stone-900 tracking-tight">
-          <span className="h-6 w-6 rounded-md bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center">
-            R
-          </span>
-          <span>RecoverIQ</span>
+  const sidebarContent = (isMobile = false) => (
+    <div className="flex flex-col h-full bg-surface border-r border-border">
+      <div className="h-14 px-4 flex items-center justify-between border-b border-border">
+        <Link to="/" className="flex items-center gap-2.5 font-semibold text-fg tracking-tight overflow-hidden">
+          <LogoMark />
+          {(!collapsed || isMobile) && <span className="truncate">RecoverIQ</span>}
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1 text-stone-500 hover:text-stone-900"
-          aria-label="Close navigation"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        {isMobile ? (
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="p-1.5 rounded-sm text-fg-muted hover:text-fg hover:bg-subtle"
+            aria-label="Close navigation"
+          >
+            <X className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCollapsed((v) => !v)}
+            className="p-1.5 rounded-sm text-fg-muted hover:text-fg hover:bg-subtle transition-colors duration-150 cursor-pointer"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
+            )}
+          </button>
+        )}
       </div>
 
-      <div className="px-4 py-3 border-b border-[#E7E5E4] bg-stone-50/50">
-        <p className="text-[11px] uppercase tracking-wider text-stone-500 font-medium">{portalTitle}</p>
-      </div>
+      {(!collapsed || isMobile) && (
+        <div className="px-4 py-2.5 border-b border-border bg-subtle">
+          <p className="text-xs uppercase tracking-wider text-fg-muted font-medium">{portalTitle}</p>
+        </div>
+      )}
 
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+      <nav className="flex-1 p-2.5 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -61,76 +79,103 @@ export function DesktopShell({
               key={item.to}
               to={item.to}
               end={item.end}
+              title={collapsed && !isMobile ? item.label : undefined}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150',
+                  'relative flex items-center gap-2.5 px-3 py-2 rounded-sm text-sm font-medium transition-colors duration-150 ease-out',
+                  collapsed && !isMobile && 'justify-center px-2',
                   isActive
-                    ? 'bg-orange-50 text-[#EA580C]'
-                    : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                    ? 'bg-accent-tint text-accent-text'
+                    : 'text-fg-secondary hover:bg-subtle hover:text-fg'
                 )
               }
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent"
+                    />
+                  )}
+                  <Icon
+                    className={cn('h-4 w-4 shrink-0', isActive ? 'text-accent' : 'text-fg-muted')}
+                    strokeWidth={1.75}
+                  />
+                  {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
+                </>
+              )}
             </NavLink>
           );
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#E7E5E4]">
-        <div className="px-3 py-2 mb-1">
-          <p className="text-xs font-medium text-stone-900 truncate">{userName}</p>
-          <Badge tone="neutral" className="mt-1">
-            {roleBadge}
-          </Badge>
-        </div>
+      <div className="p-3 border-t border-border">
+        {(!collapsed || isMobile) && (
+          <div className="px-2 py-1.5 mb-1.5">
+            <p className="text-xs font-medium text-fg truncate">{userName}</p>
+            <Badge dot tone="neutral" className="mt-1">
+              {roleBadge}
+            </Badge>
+          </div>
+        )}
         <button
           type="button"
           onClick={onLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors duration-150 cursor-pointer"
+          title={collapsed && !isMobile ? 'Sign out' : undefined}
+          className={cn(
+            'w-full flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium text-fg-secondary hover:bg-subtle hover:text-fg transition-colors duration-150 cursor-pointer',
+            collapsed && !isMobile && 'justify-center px-2'
+          )}
         >
-          <LogOut className="h-4 w-4" />
-          <span>Sign out</span>
+          <LogOut className="h-4 w-4 text-fg-muted shrink-0" strokeWidth={1.75} />
+          {(!collapsed || isMobile) && <span>Sign out</span>}
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAFAF9]">
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
+    <div className="min-h-screen flex bg-app">
+      <aside
+        className={cn(
+          'hidden lg:block shrink-0 sticky top-0 h-screen transition-[width] duration-150 ease-out',
+          collapsed ? 'w-16' : 'w-60'
+        )}
+      >
+        {sidebarContent(false)}
+      </aside>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-64 h-full">{sidebarContent}</div>
-          <div className="flex-1 bg-stone-900/40" onClick={() => setMobileOpen(false)} />
+          <div className="w-64 h-full shadow-overlay">{sidebarContent(true)}</div>
+          <div className="flex-1 bg-ink/35" onClick={() => setMobileOpen(false)} />
         </div>
       )}
 
-      {/* Main area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 bg-white border-b border-[#E7E5E4] px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-14 bg-surface border-b border-border px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 -ml-2 rounded-lg text-stone-600 hover:bg-stone-100"
+              className="lg:hidden p-2 -ml-2 rounded-sm text-fg-secondary hover:bg-subtle"
               aria-label="Open navigation"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" strokeWidth={1.75} />
             </button>
-            <span className="text-sm font-medium text-stone-800">{portalTitle}</span>
+            <span className="text-sm font-medium text-fg">{portalTitle}</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-stone-500">{userName}</span>
-            <Badge tone="accent">{roleBadge}</Badge>
+            <span className="hidden sm:inline text-xs text-fg-secondary">{userName}</span>
+            <Badge dot tone="accent">
+              {roleBadge}
+            </Badge>
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto animate-page-in">{children}</main>
       </div>
     </div>
   );

@@ -16,23 +16,23 @@ export function Stepper({ steps, currentStep }: StepperProps) {
           <li key={label} className="flex items-center gap-2 shrink-0">
             <span
               className={cn(
-                'h-6 w-6 rounded-full text-xs font-medium flex items-center justify-center border',
-                done && 'bg-emerald-50 border-emerald-300 text-emerald-800',
-                active && 'bg-[#EA580C] border-[#EA580C] text-white',
-                !done && !active && 'bg-white border-[#E7E5E4] text-stone-500'
+                'h-6 w-6 rounded-full text-xs font-medium flex items-center justify-center border tabular-nums transition-colors duration-150',
+                done && 'bg-success-bg border-success-border text-success-text',
+                active && 'bg-accent border-accent text-white',
+                !done && !active && 'bg-surface border-border text-fg-muted'
               )}
             >
-              {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+              {done ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : idx + 1}
             </span>
             <span
               className={cn(
                 'text-xs whitespace-nowrap',
-                active ? 'font-semibold text-stone-900' : 'text-stone-600'
+                active ? 'font-semibold text-fg' : 'text-fg-secondary'
               )}
             >
               {label}
             </span>
-            {idx < steps.length - 1 && <span className="w-6 h-px bg-[#E7E5E4]" />}
+            {idx < steps.length - 1 && <span className="w-6 h-px bg-border" />}
           </li>
         );
       })}

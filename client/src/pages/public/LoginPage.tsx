@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PublicShell } from '../../components/layout/PublicShell';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, useToast } from '../../components/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, useToast } from '../../components/ui';
 import { ApiError, apiFetch } from '../../lib/api';
 import { AuthUser, roleHomePath, useAuth } from '../../context/AuthContext';
 
@@ -25,6 +27,12 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { refetchUser } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Sign in — RecoverIQ';
+  }, []);
 
   const {
     register,
@@ -55,62 +63,103 @@ export function LoginPage() {
 
   return (
     <PublicShell>
-      <div className="max-w-md mx-auto px-4 py-14">
-        <Card>
-          <CardHeader>
-            <CardTitle>Staff sign in</CardTitle>
-            <CardDescription>Access your RecoverIQ portal using your staff credentials.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <Input
-                label="Work email"
-                type="email"
-                placeholder="name@recoveriq.in"
-                error={errors.email?.message}
-                {...register('email')}
-              />
-              <Input
-                label="Password"
-                type="password"
-                placeholder="Enter your password"
-                error={errors.password?.message}
-                {...register('password')}
-              />
-              <div className="flex items-center justify-between text-xs">
-                <Link to="/forgot-password" className="text-stone-600 hover:text-stone-900">
-                  Forgot password?
-                </Link>
-                <Link to="/signup" className="text-[#EA580C] hover:underline font-medium">
-                  Request access
-                </Link>
-              </div>
-              <Button type="submit" className="w-full" loading={isSubmitting}>
-                Sign in
-              </Button>
-            </form>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch animate-page-in">
+        <div className="lg:col-span-6">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Staff sign in</CardTitle>
+              <CardDescription>Access your RecoverIQ portal using your staff credentials.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                <Input
+                  label="Work email"
+                  type="email"
+                  placeholder="name@recoveriq.in"
+                  error={errors.email?.message}
+                  {...register('email')}
+                />
+                <Input
+                  label="Password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  error={errors.password?.message}
+                  hint={capsLock ? 'Caps Lock is on' : undefined}
+                  onKeyUp={(e) => setCapsLock(e.getModifierState('CapsLock'))}
+                  rightSlot={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="p-1 text-fg-muted hover:text-fg cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                      ) : (
+                        <Eye className="h-4 w-4" strokeWidth={1.75} />
+                      )}
+                    </button>
+                  }
+                  {...register('password')}
+                />
+                <div className="flex items-center justify-between text-xs">
+                  <Link to="/forgot-password" className="text-fg-secondary hover:text-fg underline-offset-4 hover:underline">
+                    Forgot password?
+                  </Link>
+                  <Link to="/signup" className="text-accent-text hover:underline font-medium underline-offset-4">
+                    Request access
+                  </Link>
+                </div>
+                <Button type="submit" className="w-full" loading={isSubmitting}>
+                  Sign in to portal
+                </Button>
+              </form>
 
-            <div className="pt-4 border-t border-[#E7E5E4]">
-              <p className="text-xs font-medium text-stone-500 mb-2">Demo accounts (Password123!)</p>
-              <div className="grid grid-cols-2 gap-2">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => {
-                      setValue('email', acc.email);
-                      setValue('password', 'Password123!');
-                    }}
-                    className="px-2.5 py-1.5 text-left rounded-md border border-[#E7E5E4] bg-stone-50 hover:bg-stone-100 text-xs text-stone-700 transition-colors duration-150 cursor-pointer"
-                  >
-                    <span className="font-medium block text-stone-900">{acc.label}</span>
-                    <span className="text-[11px] text-stone-500 truncate block">{acc.email}</span>
-                  </button>
-                ))}
+              <div className="pt-4 border-t border-border">
+                <p className="text-xs font-medium uppercase tracking-wider text-fg-muted mb-2.5">
+                  Demo accounts (Password123!)
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {DEMO_ACCOUNTS.map((acc) => (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      onClick={() => {
+                        setValue('email', acc.email);
+                        setValue('password', 'Password123!');
+                      }}
+                      className="px-3 py-2 text-left rounded-sm border border-border bg-subtle hover:border-border-strong text-xs transition-colors duration-150 cursor-pointer"
+                    >
+                      <span className="font-medium block text-fg">{acc.label}</span>
+                      <span className="text-xs text-fg-muted truncate block">{acc.email}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="hidden lg:flex lg:col-span-6 rounded-md bg-ink text-ink-fg p-8 flex-col justify-between">
+          <div className="space-y-3">
+            <Badge tone="accent">One case. One trail.</Badge>
+            <h2 className="text-2xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
+              Coordinated recovery with built-in borrower verification.
+            </h2>
+          </div>
+          <div className="rounded-md bg-surface text-fg border border-border p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold tabular-nums">LN20260018</span>
+              <Badge dot tone="green">
+                verified
+              </Badge>
             </div>
-          </CardContent>
-        </Card>
+            <p className="text-xs text-fg-secondary">
+              Visit note confirmed by borrower via OTP link. Promise-to-pay scheduled for 05 Dec.
+            </p>
+          </div>
+          <p className="text-xs text-fg-muted">Role-based access enforced on every API route.</p>
+        </div>
       </div>
     </PublicShell>
   );

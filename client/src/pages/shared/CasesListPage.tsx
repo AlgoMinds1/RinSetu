@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Briefcase, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -54,6 +54,7 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [bucket, setBucket] = useState('');
@@ -61,12 +62,16 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
   const [sort, setSort] = useState('risk_score');
   const [dir, setDir] = useState<'asc' | 'desc'>('desc');
 
+  useEffect(() => {
+    document.title = 'Portfolio cases — RecoverIQ';
+  }, []);
+
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['cases', page, q, status, bucket, risk, sort, dir],
+    queryKey: ['cases', page, pageSize, q, status, bucket, risk, sort, dir],
     queryFn: () => {
       const params = new URLSearchParams({
         page: String(page),
-        pageSize: '15',
+        pageSize: String(pageSize),
         sort,
         dir,
       });
@@ -104,8 +109,8 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
       sortable: true,
       render: (row) => (
         <div>
-          <p className="font-medium text-stone-900">{row.account_id}</p>
-          <p className="text-xs text-stone-500">{row.loan_type}</p>
+          <p className="font-medium text-fg tabular-nums">{row.account_id}</p>
+          <p className="text-xs text-fg-muted">{row.loan_type}</p>
         </div>
       ),
     },
@@ -114,8 +119,8 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
       header: 'Borrower',
       render: (row) => (
         <div>
-          <p className="text-stone-900">{row.borrower_name}</p>
-          <p className="text-xs text-stone-500">
+          <p className="text-fg">{row.borrower_name}</p>
+          <p className="text-xs text-fg-muted tabular-nums">
             {row.borrower_phone} · {row.pincode}
           </p>
         </div>
@@ -126,15 +131,15 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
       header: 'Overdue',
       sortable: true,
       align: 'right',
-      render: (row) => <span className="font-medium text-stone-900">{formatINR(row.overdue_amount)}</span>,
+      render: (row) => <span className="font-medium text-fg tabular-nums">{formatINR(row.overdue_amount)}</span>,
     },
     {
       key: 'days_overdue',
       header: 'DPD',
       sortable: true,
       render: (row) => (
-        <span>
-          {row.days_overdue}d <span className="text-xs text-stone-500">({row.bucket})</span>
+        <span className="tabular-nums">
+          {row.days_overdue}d <span className="text-xs text-fg-muted">({row.bucket})</span>
         </span>
       ),
     },
@@ -149,9 +154,11 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
       header: 'Channel',
       render: (row) =>
         row.channel ? (
-          <Badge tone={row.channel === 'field' ? 'accent' : 'neutral'}>{row.channel}</Badge>
+          <Badge dot tone={row.channel === 'field' ? 'accent' : 'neutral'}>
+            {row.channel}
+          </Badge>
         ) : (
-          <span className="text-xs text-stone-400">—</span>
+          <span className="text-xs text-fg-muted">—</span>
         ),
     },
     {
@@ -163,26 +170,26 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
     {
       key: 'agent',
       header: 'Assigned Agent',
-      render: (row) => row.assigned_agent_name || <span className="text-xs text-stone-400">Unassigned</span>,
+      render: (row) => row.assigned_agent_name || <span className="text-xs text-fg-muted">Unassigned</span>,
     },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-stone-900">Portfolio cases</h1>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <h1 className="text-xl font-semibold tracking-tight text-fg">Portfolio cases</h1>
+          <p className="text-xs text-fg-secondary mt-0.5">
             One shared record per overdue account across field and digital channels.
           </p>
         </div>
         <Button
-          variant="secondary"
+          variant="primary"
           size="sm"
           loading={scorePendingMutation.isPending}
           onClick={() => scorePendingMutation.mutate()}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
           Score all new
         </Button>
       </div>
@@ -286,6 +293,12 @@ export function CasesListPage({ basePath }: { basePath: '/l1' | '/l2' }) {
               pageSize={data.pageSize}
               total={data.total}
               onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+              showDensityToggle
+              showColumnToggle
             />
           )}
         </CardContent>
