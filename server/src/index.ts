@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { config } from './config.js';
+import { authRouter } from './routes/auth.js';
+import { usersRouter } from './routes/users.js';
 
 const app = express();
 
@@ -19,6 +21,9 @@ app.use(cookieParser());
 app.get('/api/v1/health', (_req, res) => {
   res.json({ ok: true, service: 'recoveriq-server' });
 });
+
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/users', usersRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
