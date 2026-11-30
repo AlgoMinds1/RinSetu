@@ -5,6 +5,7 @@ export * from './Drawer';
 export * from './EmptyState';
 export * from './ErrorState';
 export * from './Input';
+export * from './Logo';
 export * from './Modal';
 export * from './Select';
 export * from './Skeleton';
