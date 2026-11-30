@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, FileSpreadsheet, MapPin, ShieldCheck, Users } from 'lucide-react';
-import { PublicShell } from '../components/layout/PublicShell';
-import { Badge, Card, CardContent } from '../components/ui';
+import { PublicShell } from '../../components/layout/PublicShell';
+import { Badge, Card, CardContent } from '../../components/ui';
 
 const HOW_IT_WORKS = [
   { step: '01', title: 'Upload accounts', desc: 'Import overdue CSVs with duplicate account checks.' },
