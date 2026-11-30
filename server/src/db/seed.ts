@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { db } from './index.js';
+import { initSchema } from './schema.js';
 import { maskPhone } from '../utils/masking.js';
 
 const PINCODES = [
@@ -76,24 +77,25 @@ function seed() {
   const now = new Date().toISOString();
 
   db.transaction(() => {
-    // Clear existing data in reverse dependency order
+    // Reset schema cleanly so seed always matches latest schema.ts
     db.exec(`
-      DELETE FROM audit_log;
-      DELETE FROM messages_simulated;
-      DELETE FROM disputes;
-      DELETE FROM receipts;
-      DELETE FROM payments;
-      DELETE FROM promises;
-      DELETE FROM verifications;
-      DELETE FROM notes;
-      DELETE FROM visits;
-      DELETE FROM assignments;
-      DELETE FROM cases;
-      DELETE FROM borrowers;
-      DELETE FROM rules_config;
-      DELETE FROM pincode_table;
-      DELETE FROM users;
+      DROP TABLE IF EXISTS audit_log;
+      DROP TABLE IF EXISTS messages_simulated;
+      DROP TABLE IF EXISTS disputes;
+      DROP TABLE IF EXISTS receipts;
+      DROP TABLE IF EXISTS payments;
+      DROP TABLE IF EXISTS promises;
+      DROP TABLE IF EXISTS verifications;
+      DROP TABLE IF EXISTS notes;
+      DROP TABLE IF EXISTS visits;
+      DROP TABLE IF EXISTS assignments;
+      DROP TABLE IF EXISTS cases;
+      DROP TABLE IF EXISTS borrowers;
+      DROP TABLE IF EXISTS rules_config;
+      DROP TABLE IF EXISTS pincode_table;
+      DROP TABLE IF EXISTS users;
     `);
+    initSchema(db);
 
     // 1. Pincodes
     const insertPin = db.prepare(

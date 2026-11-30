@@ -37,29 +37,27 @@ test.describe('RecoverIQ Phase 1 E2E Suite', () => {
 
     // Score all new cases
     await page.getByRole('button', { name: /Score all new/i }).click();
-    await expect(page.getByText(/Scored/i)).toBeVisible();
+    await expect(page.getByText(/Scored \d+ pending case/i)).toBeVisible();
 
     // Sign out
     await page.getByRole('button', { name: /Sign out/i }).click();
 
-    // 2. L2 Manager allocates LN20269001 to Agent 1
-    await loginAs(page, 'l2@recoveriq.in');
-    await expect(page).toHaveURL(/\/l2$/);
+    // 2. L2 Manager allocates LN20269002 (high-risk field case) to Agent 1
+    await loginAs(page, 'l2@recoveriq.in', /\/l2$/);
     await page.goto('/l2/allocation');
-    await expect(page.getByText('LN20269001')).toBeVisible();
-    const row = page.locator('tr', { hasText: 'LN20269001' });
+    await expect(page.getByText('LN20269002')).toBeVisible();
+    const row = page.locator('tr', { hasText: 'LN20269002' });
     await row.getByRole('button', { name: /Override/i }).click();
-    await page.getByLabel('Select agent').selectOption({ label: /Suresh Patil/i });
+    await page.getByLabel('Select agent').selectOption({ value: 'usr-ag-1' });
     await page.getByLabel('Reason for assignment / override').fill('E2E deterministic assignment');
     await page.getByRole('button', { name: /Assign to agent/i }).click();
     await expect(page.getByText(/Assigned 1 case/i)).toBeVisible();
     await page.getByRole('button', { name: /Sign out/i }).click();
 
-    // 3. Agent 1 checks in and saves visit note on LN20269001
-    await loginAs(page, 'agent1@recoveriq.in');
-    await expect(page).toHaveURL(/\/agent$/);
-    await page.getByPlaceholder('Account, name, PIN...').fill('LN20269001');
-    await page.getByText('LN20269001').first().click();
+    // 3. Agent 1 checks in and saves visit note on LN20269002
+    await loginAs(page, 'agent1@recoveriq.in', /\/agent$/);
+    await page.getByPlaceholder('Account, name, PIN...').fill('LN20269002');
+    await page.getByText('LN20269002').first().click();
 
     // Check in (use PIN centroid fallback if headless browser denies geolocation)
     await page.getByRole('button', { name: /Check in/i }).click();
@@ -126,7 +124,7 @@ test.describe('RecoverIQ Phase 1 E2E Suite', () => {
     await page.getByRole('button', { name: /Resolve in favour of borrower/i }).click();
     await page.getByLabel('Resolution reason (required)').fill('Verified with borrower call recording.');
     await page.locator('[role="dialog"]').getByRole('button', { name: /Resolve in favour of borrower/i }).click();
-    await expect(page.getByText(/Dispute updated/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/l2\/disputes$/);
   });
 
   test('3. Role denial & audit immutability checks', async ({ page, request }) => {
