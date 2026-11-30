@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { RequireRole } from './components/auth/RequireRole';
 import { PortalPlaceholder } from './components/layout/PortalPlaceholder';
 import { LandingPage } from './pages/public/LandingPage';
+import { DesignSystemPage } from './pages/public/DesignSystemPage';
 import { LoginPage } from './pages/public/LoginPage';
 import { SignupPage } from './pages/public/SignupPage';
 import { ForgotPasswordPage } from './pages/public/ForgotPasswordPage';
@@ -23,6 +24,7 @@ export default function App() {
       <Routes>
         {/* Public */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/design" element={<DesignSystemPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />

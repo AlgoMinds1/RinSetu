@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserCheck } from 'lucide-react';
 import {
@@ -46,8 +46,15 @@ export function UsersPage() {
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [approvingUser, setApprovingUser] = useState<UserRow | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ user: UserRow; nextStatus: 'rejected' | 'inactive' } | null>(
+    null
+  );
   const [selectedRole, setSelectedRole] = useState('agent');
   const [homePincode, setHomePincode] = useState('400050');
+
+  useEffect(() => {
+    document.title = 'User management — RecoverIQ';
+  }, []);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['users', page, q, statusFilter],
@@ -81,6 +88,7 @@ export function UsersPage() {
       }),
     onSuccess: () => {
       toast('User status updated.', 'success');
+      setConfirmTarget(null);
       queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (err) => toast(err instanceof Error ? err.message : 'Update failed', 'error'),
@@ -92,8 +100,8 @@ export function UsersPage() {
       header: 'Staff Member',
       render: (row) => (
         <div>
-          <p className="font-medium text-stone-900">{row.name}</p>
-          <p className="text-xs text-stone-500">{row.email}</p>
+          <p className="font-medium text-fg">{row.name}</p>
+          <p className="text-xs text-fg-muted">{row.email}</p>
         </div>
       ),
     },
@@ -102,12 +110,12 @@ export function UsersPage() {
       key: 'status',
       header: 'Status',
       render: (row) => (
-        <Badge tone={row.status === 'active' ? 'green' : row.status === 'pending' ? 'amber' : 'red'}>
+        <Badge dot tone={row.status === 'active' ? 'green' : row.status === 'pending' ? 'amber' : 'red'}>
           {row.status}
         </Badge>
       ),
     },
-    { key: 'created_at', header: 'Requested', render: (row) => formatDate(row.created_at) },
+    { key: 'created_at', header: 'Requested', render: (row) => <span className="tabular-nums">{formatDate(row.created_at)}</span> },
     {
       key: 'actions',
       header: 'Actions',
@@ -128,7 +136,7 @@ export function UsersPage() {
               <Button
                 size="sm"
                 variant="secondary"
-                onClick={() => statusMutation.mutate({ id: row.id, status: 'rejected' })}
+                onClick={() => setConfirmTarget({ user: row, nextStatus: 'rejected' })}
               >
                 Reject
               </Button>
@@ -138,7 +146,7 @@ export function UsersPage() {
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => statusMutation.mutate({ id: row.id, status: 'inactive' })}
+              onClick={() => setConfirmTarget({ user: row, nextStatus: 'inactive' })}
             >
               Deactivate
             </Button>
@@ -158,10 +166,10 @@ export function UsersPage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold text-stone-900">User management</h1>
-        <p className="text-xs text-stone-500 mt-0.5">Approve pending staff requests and manage portal access.</p>
+        <h1 className="text-xl font-semibold tracking-tight text-fg">User management</h1>
+        <p className="text-xs text-fg-secondary mt-0.5">Approve pending staff requests and manage portal access.</p>
       </div>
 
       <Card>
@@ -220,8 +228,8 @@ export function UsersPage() {
       <Modal open={Boolean(approvingUser)} onClose={() => setApprovingUser(null)} title="Approve staff account">
         {approvingUser && (
           <div className="space-y-4">
-            <p className="text-sm text-stone-700">
-              Assign a role to <span className="font-semibold">{approvingUser.name}</span> ({approvingUser.email}).
+            <p className="text-sm text-fg-secondary">
+              Assign a role to <span className="font-semibold text-fg">{approvingUser.name}</span> ({approvingUser.email}).
             </p>
             <Select
               label="Role"
@@ -240,6 +248,7 @@ export function UsersPage() {
                 value={homePincode}
                 onChange={(e) => setHomePincode(e.target.value)}
                 placeholder="400050"
+                hint="Used to prioritise PIN-matched case allocation."
               />
             )}
             <div className="flex justify-end gap-2 pt-2">
@@ -257,6 +266,35 @@ export function UsersPage() {
                 }
               >
                 Approve & activate
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(confirmTarget)}
+        onClose={() => setConfirmTarget(null)}
+        title={confirmTarget?.nextStatus === 'rejected' ? 'Decline access request' : 'Deactivate staff account'}
+      >
+        {confirmTarget && (
+          <div className="space-y-4">
+            <p className="text-sm text-fg-secondary">
+              Are you sure you want to {confirmTarget.nextStatus === 'rejected' ? 'decline' : 'deactivate'}{' '}
+              <span className="font-semibold text-fg">{confirmTarget.user.name}</span> ({confirmTarget.user.email})?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="secondary" onClick={() => setConfirmTarget(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                loading={statusMutation.isPending}
+                onClick={() =>
+                  statusMutation.mutate({ id: confirmTarget.user.id, status: confirmTarget.nextStatus })
+                }
+              >
+                {confirmTarget.nextStatus === 'rejected' ? 'Decline request' : 'Deactivate account'}
               </Button>
             </div>
           </div>

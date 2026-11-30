@@ -13,7 +13,7 @@ export function RequireRole({ allowed, children }: RequireRoleProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#FAFAF9] p-6 max-w-4xl mx-auto space-y-4">
+      <div className="min-h-screen bg-app p-6 max-w-4xl mx-auto space-y-4">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-40 w-full" />
       </div>
