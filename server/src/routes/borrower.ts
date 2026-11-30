@@ -163,6 +163,15 @@ borrowerRouter.post('/:token/verify-otp', (req, res) => {
   if (parsed.data.otp !== row.otp_code) {
     const nextAttempts = row.attempts + 1;
     db.prepare('UPDATE verifications SET attempts = ? WHERE id = ?').run(nextAttempts, row.id);
+    writeAuditLog({
+      actorId: null,
+      actorName: row.borrower_name,
+      actorRole: 'borrower',
+      action: 'BORROWER_OTP_FAILED',
+      entityType: 'case',
+      entityId: row.case_id,
+      after: { verificationId: row.id, attempts: nextAttempts },
+    });
     res.status(400).json({
       error: {
         code: 'OTP_INVALID',

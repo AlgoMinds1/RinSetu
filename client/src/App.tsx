@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { RequireRole } from './components/auth/RequireRole';
-import { PortalPlaceholder } from './components/layout/PortalPlaceholder';
 import { LandingPage } from './pages/public/LandingPage';
 import { DesignSystemPage } from './pages/public/DesignSystemPage';
 import { LoginPage } from './pages/public/LoginPage';
@@ -21,6 +20,7 @@ import { UsersPage } from './pages/l1/UsersPage';
 import { CsvUploadPage } from './pages/l1/CsvUploadPage';
 import { RulesPage } from './pages/l1/RulesPage';
 import { EscalationsPage } from './pages/l1/EscalationsPage';
+import { AuditLogPage } from './pages/l1/AuditLogPage';
 import { CasesListPage } from './pages/shared/CasesListPage';
 import { CaseDetailPage } from './pages/shared/CaseDetailPage';
 import { AllocationPage } from './pages/shared/AllocationPage';
@@ -109,7 +109,7 @@ export default function App() {
           <Route path="users" element={<UsersPage />} />
           <Route path="rules" element={<RulesPage />} />
           <Route path="escalations" element={<EscalationsPage />} />
-          <Route path="audit" element={<PortalPlaceholder title="Audit Log" description="Immutable action history (Step 7)." />} />
+          <Route path="audit" element={<AuditLogPage />} />
         </Route>
 
         {/* Executive Portal */}

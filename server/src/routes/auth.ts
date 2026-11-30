@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
+import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { db } from '../db/index.js';
 import { AUTH_COOKIE_NAME, requireAuth, signAuthToken } from '../middleware/auth.js';
@@ -12,7 +13,7 @@ export const authRouter = Router();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 25,
+  max: config.nodeEnv === 'production' ? 25 : 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: { code: 'RATE_LIMITED', message: 'Too many login attempts. Please try again later.' } },
@@ -148,6 +149,21 @@ authRouter.post('/signup', (req, res) => {
 });
 
 authRouter.post('/logout', (req, res) => {
+  const token = req.cookies?.[AUTH_COOKIE_NAME];
+  if (token) {
+    try {
+      const payload = jwt.verify(token, config.jwtSecret) as { sub: string; role: string };
+      writeAuditLog({
+        actorId: payload.sub,
+        actorRole: payload.role,
+        action: 'AUTH_LOGOUT',
+        entityType: 'user',
+        entityId: payload.sub,
+      });
+    } catch {
+      // ignore invalid token on logout
+    }
+  }
   res.clearCookie(AUTH_COOKIE_NAME);
   res.json({ ok: true });
 });

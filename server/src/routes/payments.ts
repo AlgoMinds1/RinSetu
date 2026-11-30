@@ -61,10 +61,25 @@ paymentsRouter.get('/', requireAuth, requireRole('l1_manager', 'l2_manager'), (r
 });
 
 paymentsRouter.get('/receipt/:paymentId', requireAuth, (req, res) => {
-  const receipt = db.prepare('SELECT * FROM receipts WHERE payment_id = ?').get(String(req.params.paymentId));
+  const receipt = db
+    .prepare(
+      `SELECT r.*, c.assigned_agent_id
+       FROM receipts r
+       JOIN cases c ON c.id = r.case_id
+       WHERE r.payment_id = ?`
+    )
+    .get(String(req.params.paymentId)) as
+    | ({ id: string; payment_id: string; case_id: string; receipt_no: string; amount: number; masked_account: string; issued_at: string; assigned_agent_id: string | null })
+    | undefined;
   if (!receipt) {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Receipt not found' } });
     return;
   }
-  res.json({ receipt });
+  if (req.user!.role === 'agent' && receipt.assigned_agent_id !== req.user!.id) {
+    res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You are not assigned to this case' } });
+    return;
+  }
+  const { assigned_agent_id: _omit, ...safeReceipt } = receipt;
+  void _omit;
+  res.json({ receipt: safeReceipt });
 });

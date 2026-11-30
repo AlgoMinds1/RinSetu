@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import { LogoMark } from '../ui/Logo';
@@ -9,6 +10,7 @@ interface PublicShellProps {
 
 export function PublicShell({ children }: PublicShellProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -58,7 +60,7 @@ export function PublicShell({ children }: PublicShellProps) {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link
               to="/login"
               className="px-3.5 py-2 rounded-md text-sm font-medium text-fg-secondary hover:text-fg hover:bg-subtle transition-colors duration-150"
@@ -67,12 +69,43 @@ export function PublicShell({ children }: PublicShellProps) {
             </Link>
             <Link
               to="/signup"
-              className="px-3.5 py-2 rounded-md text-sm font-medium bg-accent text-white hover:bg-accent-hover transition-colors duration-150 active:translate-y-px"
+              className="hidden sm:inline-flex px-3.5 py-2 rounded-md text-sm font-medium bg-accent text-white hover:bg-accent-hover transition-colors duration-150 active:translate-y-px"
+            >
+              Request access
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="md:hidden p-2 rounded-sm text-fg-secondary hover:bg-subtle"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            >
+              {menuOpen ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Menu className="h-5 w-5" strokeWidth={1.75} />}
+            </button>
+          </div>
+        </div>
+        {menuOpen && (
+          <div className="md:hidden bg-surface border-b border-border px-4 py-3 space-y-2">
+            <a href="/#product" onClick={() => setMenuOpen(false)} className="block py-2 text-sm text-fg-secondary">
+              Product
+            </a>
+            <a href="/#portals" onClick={() => setMenuOpen(false)} className="block py-2 text-sm text-fg-secondary">
+              Portals
+            </a>
+            <a href="/#how-it-works" onClick={() => setMenuOpen(false)} className="block py-2 text-sm text-fg-secondary">
+              How it works
+            </a>
+            <Link to="/design" onClick={() => setMenuOpen(false)} className="block py-2 text-sm text-fg-secondary">
+              Design
+            </Link>
+            <Link
+              to="/signup"
+              onClick={() => setMenuOpen(false)}
+              className="block py-2 text-sm font-medium text-accent-text"
             >
               Request access
             </Link>
           </div>
-        </div>
+        )}
       </header>
 
       <main className="flex-1">{children}</main>
