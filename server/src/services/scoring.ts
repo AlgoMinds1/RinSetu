@@ -37,6 +37,7 @@ export interface RulesConfigRow {
   agent_capacity_limit: number;
   distance_threshold_km: number;
   link_expiry_hours: number;
+  verification_deadline_hours: number;
   promise_break_threshold: number;
   cost_per_visit_inr: number;
   cost_per_digital_inr: number;
@@ -67,6 +68,7 @@ export function getLatestRulesConfig(): RulesConfigRow {
       agent_capacity_limit: 25,
       distance_threshold_km: 15,
       link_expiry_hours: 48,
+      verification_deadline_hours: 24,
       promise_break_threshold: 2,
       cost_per_visit_inr: 350,
       cost_per_digital_inr: 12,

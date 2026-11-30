@@ -98,6 +98,9 @@ export function initSchema(db: Database.Database): void {
       ai_promise_date TEXT,
       ai_sentiment TEXT,
       confirmed_for_learning INTEGER NOT NULL DEFAULT 0,
+      eligible_for_learning INTEGER NOT NULL DEFAULT 0,
+      eligible_for_sentiment INTEGER NOT NULL DEFAULT 0,
+      eligible_for_ranking INTEGER NOT NULL DEFAULT 0,
       disputed_flag INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
@@ -127,6 +130,8 @@ export function initSchema(db: Database.Database): void {
       promised_amount REAL NOT NULL,
       due_date TEXT NOT NULL,
       status TEXT NOT NULL CHECK(status IN ('open','due','kept','broken')),
+      contacted_at TEXT,
+      escalation_reason TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -143,10 +148,21 @@ export function initSchema(db: Database.Database): void {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS receipts (
+      id TEXT PRIMARY KEY,
+      payment_id TEXT NOT NULL UNIQUE REFERENCES payments(id),
+      case_id TEXT NOT NULL REFERENCES cases(id),
+      receipt_no TEXT NOT NULL UNIQUE,
+      amount REAL NOT NULL,
+      masked_account TEXT NOT NULL,
+      issued_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS disputes (
       id TEXT PRIMARY KEY,
       case_id TEXT NOT NULL REFERENCES cases(id),
       verification_id TEXT REFERENCES verifications(id),
+      mismatch_type TEXT,
       reason TEXT NOT NULL,
       borrower_statement TEXT,
       status TEXT NOT NULL CHECK(status IN ('open','in_review','resolved_borrower','resolved_agent','resolved_restored','resolved_closed')),
@@ -187,6 +203,7 @@ export function initSchema(db: Database.Database): void {
       agent_capacity_limit INTEGER NOT NULL DEFAULT 25,
       distance_threshold_km REAL NOT NULL DEFAULT 15,
       link_expiry_hours INTEGER NOT NULL DEFAULT 48,
+      verification_deadline_hours INTEGER NOT NULL DEFAULT 24,
       promise_break_threshold INTEGER NOT NULL DEFAULT 2,
       cost_per_visit_inr REAL NOT NULL DEFAULT 350,
       cost_per_digital_inr REAL NOT NULL DEFAULT 12,
@@ -219,7 +236,14 @@ export function initSchema(db: Database.Database): void {
   ensureColumn(db, 'visits', 'accuracy', 'REAL');
   ensureColumn(db, 'visits', 'distance_km', 'REAL');
   ensureColumn(db, 'visits', 'distance_flagged', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'notes', 'eligible_for_learning', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'notes', 'eligible_for_sentiment', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'notes', 'eligible_for_ranking', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'notes', 'disputed_flag', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'promises', 'contacted_at', 'TEXT');
+  ensureColumn(db, 'promises', 'escalation_reason', 'TEXT');
+  ensureColumn(db, 'disputes', 'mismatch_type', 'TEXT');
+  ensureColumn(db, 'rules_config', 'verification_deadline_hours', 'INTEGER NOT NULL DEFAULT 24');
   ensureColumn(db, 'verifications', 'attempts', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'verifications', 'claimed_amount', 'REAL');
   ensureColumn(db, 'verifications', 'claimed_date', 'TEXT');

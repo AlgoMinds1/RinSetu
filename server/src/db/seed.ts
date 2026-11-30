@@ -81,6 +81,7 @@ function seed() {
       DELETE FROM audit_log;
       DELETE FROM messages_simulated;
       DELETE FROM disputes;
+      DELETE FROM receipts;
       DELETE FROM payments;
       DELETE FROM promises;
       DELETE FROM verifications;
@@ -239,11 +240,12 @@ function seed() {
 
         if (['noted', 'verified', 'unconfirmed', 'paused', 'promised', 'paid', 'escalated', 'closed'].includes(status)) {
           const noteId = `note-${idx + 1}`;
-          const outcome = status === 'paid' ? 'paid_cash' : status === 'paused' ? 'met' : 'met';
+          const outcome = status === 'paid' ? 'paid_cash' : 'met';
           const promiseDate = status === 'promised' ? new Date(Date.now() + 5 * 86400_000).toISOString().slice(0, 10) : null;
+          const isConfirmed = status === 'verified' || status === 'paid' ? 1 : 0;
           db.prepare(
-            `INSERT INTO notes (id, case_id, visit_id, agent_id, note_text, outcome, promise_date, confirmed_for_learning, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            `INSERT INTO notes (id, case_id, visit_id, agent_id, note_text, outcome, promise_date, confirmed_for_learning, eligible_for_learning, eligible_for_sentiment, eligible_for_ranking, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           ).run(
             noteId,
             caseId,
@@ -252,9 +254,34 @@ function seed() {
             `Met borrower ${firstName} ${lastName} at residence. Discussed overdue EMI of ₹${overdueAmount.toLocaleString('en-IN')}.`,
             outcome,
             promiseDate,
-            status === 'verified' || status === 'paid' ? 1 : 0,
+            isConfirmed,
+            isConfirmed,
+            isConfirmed,
+            isConfirmed,
             now
           );
+
+          if (status === 'noted') {
+            const demoToken = idx === 58 ? 'demo-verify-1' : idx === 59 ? 'demo-verify-2' : `tok-${idx + 1}`;
+            const demoOtp = idx === 58 ? '123456' : idx === 59 ? '654321' : '482910';
+            db.prepare(
+              `INSERT INTO verifications (id, case_id, note_id, token, otp_code, otp_verified, attempts, status, expires_at, created_at)
+               VALUES (?, ?, ?, ?, ?, 0, 0, 'pending', ?, ?)`
+            ).run(`ver-${idx + 1}`, caseId, noteId, demoToken, demoOtp, new Date(Date.now() + 48 * 3600_000).toISOString(), now);
+
+            db.prepare(
+              `INSERT INTO messages_simulated (id, case_id, channel, type, recipient_masked, body, verification_token, otp_code, status, created_at)
+               VALUES (?, ?, 'sms', 'verification', ?, ?, ?, ?, 'sent', ?)`
+            ).run(
+              `msg-ver-${idx + 1}`,
+              caseId,
+              maskPhone(phone),
+              `Verify visit note for ${accountId}: open /b/${demoToken} and enter OTP ${demoOtp}.`,
+              demoToken,
+              demoOtp,
+              now
+            );
+          }
 
           if (['verified', 'unconfirmed', 'paused'].includes(status)) {
             const verId = `ver-${idx + 1}`;
@@ -278,8 +305,8 @@ function seed() {
 
             if (status === 'paused') {
               db.prepare(
-                `INSERT INTO disputes (id, case_id, verification_id, reason, borrower_statement, status, created_at)
-                 VALUES (?, ?, ?, 'corrected', 'I promised ₹5,000 next Friday, not the full amount.', 'open', ?)`
+                `INSERT INTO disputes (id, case_id, verification_id, mismatch_type, reason, borrower_statement, status, created_at)
+                 VALUES (?, ?, ?, 'corrected', 'corrected', 'I promised ₹5,000 next Friday, not the full amount.', 'open', ?)`
               ).run(`disp-${idx + 1}`, caseId, verId, now);
             }
           }
@@ -303,10 +330,17 @@ function seed() {
       }
 
       if (status === 'paid') {
+        const payId = `pay-${idx + 1}`;
+        const receiptNo = `RCP-${10000 + idx}`;
         db.prepare(
           `INSERT INTO payments (id, case_id, idempotency_key, amount, method, status, receipt_no, confirmed_at, created_at)
            VALUES (?, ?, ?, ?, 'link', 'paid', ?, ?, ?)`
-        ).run(`pay-${idx + 1}`, caseId, `seed-idem-${idx + 1}`, overdueAmount, `RCP-${10000 + idx}`, now, now);
+        ).run(payId, caseId, `seed-idem-${idx + 1}`, overdueAmount, receiptNo, now, now);
+
+        db.prepare(
+          `INSERT INTO receipts (id, payment_id, case_id, receipt_no, amount, masked_account, issued_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        ).run(`rcp-${idx + 1}`, payId, caseId, receiptNo, overdueAmount, `LN****${accountId.slice(-4)}`, now);
       }
 
       if (channel === 'digital') {
@@ -336,6 +370,9 @@ function seed() {
   console.log('  Agent 1    : agent1@recoveriq.in');
   console.log('  Executive  : exec@recoveriq.in');
   console.log('  Pending    : pending@recoveriq.in');
+  console.log('Demo borrower verification links:');
+  console.log('  /b/demo-verify-1 (OTP: 123456)');
+  console.log('  /b/demo-verify-2 (OTP: 654321)');
 }
 
 seed();
