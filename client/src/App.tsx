@@ -10,12 +10,19 @@ import { ForgotPasswordPage } from './pages/public/ForgotPasswordPage';
 import { AwaitingApprovalPage } from './pages/public/AwaitingApprovalPage';
 import { ForbiddenPage, NotFoundPage } from './pages/public/ErrorPages';
 import { AgentPortalLayout } from './pages/agent/AgentPortal';
+import { AgentWorklistPage } from './pages/agent/AgentWorklistPage';
+import { AgentCaseDetailPage } from './pages/agent/AgentCaseDetailPage';
+import { AgentMapPage } from './pages/agent/AgentMapPage';
+import { AgentActivityPage } from './pages/agent/AgentActivityPage';
+import { AgentProfilePage } from './pages/agent/AgentProfilePage';
 import { L2PortalLayout } from './pages/l2/L2Portal';
 import { L1PortalLayout } from './pages/l1/L1Portal';
 import { UsersPage } from './pages/l1/UsersPage';
 import { CsvUploadPage } from './pages/l1/CsvUploadPage';
 import { CasesListPage } from './pages/shared/CasesListPage';
 import { CaseDetailPage } from './pages/shared/CaseDetailPage';
+import { AllocationPage } from './pages/shared/AllocationPage';
+import { MessagesPage } from './pages/shared/MessagesPage';
 import { ExecutivePortalLayout } from './pages/executive/ExecutivePortal';
 
 export default function App() {
@@ -44,11 +51,11 @@ export default function App() {
             </RequireRole>
           }
         >
-          <Route index element={<PortalPlaceholder title="Agent Worklist" description="Prioritised assigned cases." />} />
-          <Route path="cases/:id" element={<PortalPlaceholder title="Case Detail" description="Case summary and visit actions." />} />
-          <Route path="map" element={<PortalPlaceholder title="Field Map" description="Assigned case locations." />} />
-          <Route path="activity" element={<PortalPlaceholder title="Activity & Promises" description="Visits and promise tracker." />} />
-          <Route path="profile" element={<PortalPlaceholder title="Agent Profile" description="Personal recovery stats." />} />
+          <Route index element={<AgentWorklistPage />} />
+          <Route path="cases/:id" element={<AgentCaseDetailPage />} />
+          <Route path="map" element={<AgentMapPage />} />
+          <Route path="activity" element={<AgentActivityPage />} />
+          <Route path="profile" element={<AgentProfilePage />} />
         </Route>
 
         {/* L2 Manager Portal */}
@@ -63,11 +70,12 @@ export default function App() {
           <Route index element={<PortalPlaceholder title="L2 Overview" description="Team metrics and recent activity." />} />
           <Route path="cases" element={<CasesListPage basePath="/l2" />} />
           <Route path="cases/:id" element={<CaseDetailPage backTo="/l2/cases" />} />
-          <Route path="allocation" element={<PortalPlaceholder title="Allocation" description="PIN and workload matching." />} />
+          <Route path="allocation" element={<AllocationPage />} />
           <Route path="team" element={<PortalPlaceholder title="Team" description="Active agents and daily visits." />} />
           <Route path="map" element={<PortalPlaceholder title="Visits Map" description="Field check-in markers." />} />
           <Route path="promises" element={<PortalPlaceholder title="Promises" description="Due, kept, and broken promises." />} />
           <Route path="disputes" element={<PortalPlaceholder title="Disputes" description="Borrower-flagged mismatches." />} />
+          <Route path="messages" element={<MessagesPage />} />
         </Route>
 
         {/* L1 Manager Portal */}
@@ -83,11 +91,12 @@ export default function App() {
           <Route path="cases" element={<CasesListPage basePath="/l1" />} />
           <Route path="cases/:id" element={<CaseDetailPage backTo="/l1/cases" />} />
           <Route path="upload" element={<CsvUploadPage />} />
-          <Route path="allocation" element={<PortalPlaceholder title="Allocation" description="Unassigned queue and overrides." />} />
+          <Route path="allocation" element={<AllocationPage />} />
           <Route path="team" element={<PortalPlaceholder title="Team" description="Agent workload and visits." />} />
           <Route path="map" element={<PortalPlaceholder title="Visits Map" description="Field check-in markers." />} />
           <Route path="promises" element={<PortalPlaceholder title="Promises" description="Promise-to-pay tracker." />} />
           <Route path="disputes" element={<PortalPlaceholder title="Disputes" description="Borrower disputes queue." />} />
+          <Route path="messages" element={<MessagesPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="rules" element={<PortalPlaceholder title="Scoring Rules" description="Weights and contact window." />} />
           <Route path="escalations" element={<PortalPlaceholder title="Escalations" description="Escalated cases and defaults." />} />

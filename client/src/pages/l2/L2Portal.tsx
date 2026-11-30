@@ -5,6 +5,7 @@ import {
   GitBranch,
   LayoutDashboard,
   MapPin,
+  MessageSquare,
   Users,
 } from 'lucide-react';
 import { Outlet, useNavigate } from 'react-router-dom';
@@ -19,6 +20,7 @@ const L2_NAV: NavItem[] = [
   { to: '/l2/map', label: 'Visits Map', icon: MapPin },
   { to: '/l2/promises', label: 'Promises', icon: CalendarClock },
   { to: '/l2/disputes', label: 'Disputes', icon: AlertTriangle },
+  { to: '/l2/messages', label: 'Messages', icon: MessageSquare },
 ];
 
 export function L2PortalLayout() {
