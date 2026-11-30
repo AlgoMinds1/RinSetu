@@ -1,20 +1,111 @@
 import { Route, Routes } from 'react-router-dom';
-import { PublicShell } from './components/layout/PublicShell';
+import { AuthProvider } from './context/AuthContext';
+import { RequireRole } from './components/auth/RequireRole';
+import { PortalPlaceholder } from './components/layout/PortalPlaceholder';
+import { LandingPage } from './pages/public/LandingPage';
+import { LoginPage } from './pages/public/LoginPage';
+import { SignupPage } from './pages/public/SignupPage';
+import { ForgotPasswordPage } from './pages/public/ForgotPasswordPage';
+import { AwaitingApprovalPage } from './pages/public/AwaitingApprovalPage';
+import { ForbiddenPage, NotFoundPage } from './pages/public/ErrorPages';
+import { AgentPortalLayout } from './pages/agent/AgentPortal';
+import { L2PortalLayout } from './pages/l2/L2Portal';
+import { L1PortalLayout } from './pages/l1/L1Portal';
+import { UsersPage } from './pages/l1/UsersPage';
+import { CsvUploadPage } from './pages/l1/CsvUploadPage';
+import { CasesListPage } from './pages/shared/CasesListPage';
+import { CaseDetailPage } from './pages/shared/CaseDetailPage';
+import { ExecutivePortalLayout } from './pages/executive/ExecutivePortal';
 
 export default function App() {
   return (
-    <Routes>
-      <Route
-        path="*"
-        element={
-          <PublicShell>
-            <div className="max-w-6xl mx-auto px-4 py-16">
-              <h1 className="text-2xl font-semibold text-stone-900">RecoverIQ</h1>
-              <p className="text-sm text-stone-600 mt-2">Design system and layout shells ready.</p>
-            </div>
-          </PublicShell>
-        }
-      />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        {/* Public */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/awaiting-approval" element={<AwaitingApprovalPage />} />
+        <Route path="/403" element={<ForbiddenPage />} />
+        <Route
+          path="/b/:token"
+          element={<PortalPlaceholder title="Borrower Verification" description="Tokenised borrower verification flow." />}
+        />
+
+        {/* Agent Portal */}
+        <Route
+          path="/agent"
+          element={
+            <RequireRole allowed={['agent']}>
+              <AgentPortalLayout />
+            </RequireRole>
+          }
+        >
+          <Route index element={<PortalPlaceholder title="Agent Worklist" description="Prioritised assigned cases." />} />
+          <Route path="cases/:id" element={<PortalPlaceholder title="Case Detail" description="Case summary and visit actions." />} />
+          <Route path="map" element={<PortalPlaceholder title="Field Map" description="Assigned case locations." />} />
+          <Route path="activity" element={<PortalPlaceholder title="Activity & Promises" description="Visits and promise tracker." />} />
+          <Route path="profile" element={<PortalPlaceholder title="Agent Profile" description="Personal recovery stats." />} />
+        </Route>
+
+        {/* L2 Manager Portal */}
+        <Route
+          path="/l2"
+          element={
+            <RequireRole allowed={['l2_manager']}>
+              <L2PortalLayout />
+            </RequireRole>
+          }
+        >
+          <Route index element={<PortalPlaceholder title="L2 Overview" description="Team metrics and recent activity." />} />
+          <Route path="cases" element={<CasesListPage basePath="/l2" />} />
+          <Route path="cases/:id" element={<CaseDetailPage backTo="/l2/cases" />} />
+          <Route path="allocation" element={<PortalPlaceholder title="Allocation" description="PIN and workload matching." />} />
+          <Route path="team" element={<PortalPlaceholder title="Team" description="Active agents and daily visits." />} />
+          <Route path="map" element={<PortalPlaceholder title="Visits Map" description="Field check-in markers." />} />
+          <Route path="promises" element={<PortalPlaceholder title="Promises" description="Due, kept, and broken promises." />} />
+          <Route path="disputes" element={<PortalPlaceholder title="Disputes" description="Borrower-flagged mismatches." />} />
+        </Route>
+
+        {/* L1 Manager Portal */}
+        <Route
+          path="/l1"
+          element={
+            <RequireRole allowed={['l1_manager']}>
+              <L1PortalLayout />
+            </RequireRole>
+          }
+        >
+          <Route index element={<PortalPlaceholder title="L1 Overview" description="Portfolio health and escalations." />} />
+          <Route path="cases" element={<CasesListPage basePath="/l1" />} />
+          <Route path="cases/:id" element={<CaseDetailPage backTo="/l1/cases" />} />
+          <Route path="upload" element={<CsvUploadPage />} />
+          <Route path="allocation" element={<PortalPlaceholder title="Allocation" description="Unassigned queue and overrides." />} />
+          <Route path="team" element={<PortalPlaceholder title="Team" description="Agent workload and visits." />} />
+          <Route path="map" element={<PortalPlaceholder title="Visits Map" description="Field check-in markers." />} />
+          <Route path="promises" element={<PortalPlaceholder title="Promises" description="Promise-to-pay tracker." />} />
+          <Route path="disputes" element={<PortalPlaceholder title="Disputes" description="Borrower disputes queue." />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="rules" element={<PortalPlaceholder title="Scoring Rules" description="Weights and contact window." />} />
+          <Route path="escalations" element={<PortalPlaceholder title="Escalations" description="Escalated cases and defaults." />} />
+          <Route path="audit" element={<PortalPlaceholder title="Audit Log" description="Immutable action history." />} />
+        </Route>
+
+        {/* Executive Portal */}
+        <Route
+          path="/executive"
+          element={
+            <RequireRole allowed={['executive']}>
+              <ExecutivePortalLayout />
+            </RequireRole>
+          }
+        >
+          <Route index element={<PortalPlaceholder title="Executive Dashboard" description="View-only portfolio analytics." />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </AuthProvider>
   );
 }

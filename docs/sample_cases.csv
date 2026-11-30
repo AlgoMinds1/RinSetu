@@ -1,0 +1,7 @@
+account_id,borrower_name,phone,address,pincode,loan_type,principal_amount,overdue_amount,days_overdue,missed_emis
+LN20269001,Ramesh Kulkarni,9820451101,14 Shanti Nagar Dadar West,400028,Personal Loan,180000,28500,68,3
+LN20269002,Sunita Deshpande,9820451102,B-302 Gokul Residency Thane West,400601,MSME Working Capital,320000,52000,95,4
+LN20269003,Kiran Pawar,9820451103,Plot 8 Sector 17 Vashi,400703,Two-Wheeler Loan,75000,6400,24,1
+LN20269004,Deepak Nair,9820451104,401 Sea Breeze Bandra West,400050,Consumer Durable,45000,8200,32,1
+LN20269005,Pooja Chavan,9820451105,12 Sai Krupa Panvel,410206,Personal Loan,150000,34000,74,3
+LN20269006,Amol Shinde,9820451106,204 Lotus Tower Dombivli East,421201,Home Equity,400000,48000,82,3
