@@ -1,11 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
 
-async function loginAs(page: Page, email: string) {
+async function loginAs(page: Page, email: string, expectedUrl?: RegExp) {
   await page.goto('/login');
   await page.getByLabel('Work email').fill(email);
-  await page.getByLabel('Password').fill('Password123!');
+  await page.getByRole('textbox', { name: 'Password' }).fill('Password123!');
   await page.getByRole('button', { name: /Sign in to portal/i }).click();
+  if (expectedUrl) {
+    await expect(page).toHaveURL(expectedUrl);
+  }
 }
 
 test.describe('RecoverIQ Phase 1 E2E Suite', () => {
@@ -116,9 +119,8 @@ test.describe('RecoverIQ Phase 1 E2E Suite', () => {
     await page.getByRole('button', { name: /Submit verification response/i }).click();
     await expect(page.getByText(/case paused for review/i)).toBeVisible();
 
-    await loginAs(page, 'l2@recoveriq.in');
+    await loginAs(page, 'l2@recoveriq.in', /\/l2$/);
     await page.goto('/l2/disputes');
-    await page.getByText('Amount discussed was 4000').first().waitFor({ state: 'detached', timeout: 100 }).catch(() => {});
     await page.locator('tbody tr').first().click();
     await expect(page.getByText(/Borrower statement/i)).toBeVisible();
     await page.getByRole('button', { name: /Resolve in favour of borrower/i }).click();
@@ -139,7 +141,7 @@ test.describe('RecoverIQ Phase 1 E2E Suite', () => {
     await expect(page).toHaveURL(/\/403$/);
 
     const auditRes = await page.request.get('http://localhost:4000/api/v1/audit');
-    expect(auditRes.status()).toBe(401); // direct port without cookie or 403 via proxy
+    expect(auditRes.status()).toBe(403);
 
     // Executive cannot call write APIs
     await loginAs(page, 'exec@recoveriq.in');
@@ -148,7 +150,7 @@ test.describe('RecoverIQ Phase 1 E2E Suite', () => {
     expect(execWrite.status()).toBe(403);
 
     // Audit has no PUT or DELETE routes
-    await loginAs(page, 'l1@recoveriq.in');
+    await loginAs(page, 'l1@recoveriq.in', /\/l1$/);
     const delAudit = await page.request.delete('http://localhost:5173/api/v1/audit/any-id');
     expect(delAudit.status()).toBe(404);
     const putAudit = await page.request.put('http://localhost:5173/api/v1/audit/any-id');
@@ -160,7 +162,7 @@ test.describe('RecoverIQ Phase 1 E2E Suite', () => {
   });
 
   test('4. Audit log filters and CSV export return masked data', async ({ page }) => {
-    await loginAs(page, 'l1@recoveriq.in');
+    await loginAs(page, 'l1@recoveriq.in', /\/l1$/);
     await page.goto('/l1/audit');
     await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible();
     await page.locator('tbody tr').first().click();
