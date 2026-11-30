@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicShell } from '../../components/layout/PublicShell';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from '../../components/ui';
@@ -8,6 +8,10 @@ export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Reset password — RecoverIQ';
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +31,7 @@ export function ForgotPasswordPage() {
 
   return (
     <PublicShell>
-      <div className="max-w-md mx-auto px-4 py-14">
+      <div className="max-w-md mx-auto px-4 py-16 animate-page-in">
         <Card>
           <CardHeader>
             <CardTitle>Reset password</CardTitle>
@@ -47,12 +51,12 @@ export function ForgotPasswordPage() {
                 Request reset
               </Button>
               {message && (
-                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <div className="p-3 rounded-sm bg-info-bg border border-info-border text-xs text-info-text">
                   {message}
                 </div>
               )}
-              <p className="text-xs text-center text-stone-600">
-                <Link to="/login" className="text-[#EA580C] font-medium hover:underline">
+              <p className="text-xs text-center text-fg-secondary">
+                <Link to="/login" className="text-accent-text font-medium hover:underline underline-offset-4">
                   Back to sign in
                 </Link>
               </p>

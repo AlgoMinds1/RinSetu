@@ -1,44 +1,73 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { cn } from '../../lib/cn';
+import { LogoMark } from '../ui/Logo';
 
 interface PublicShellProps {
   children: React.ReactNode;
 }
 
 export function PublicShell({ children }: PublicShellProps) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF9] text-stone-900">
-      <header className="h-16 bg-white/95 border-b border-[#E7E5E4] sticky top-0 z-30">
+    <div className="min-h-screen flex flex-col bg-app text-fg">
+      <header
+        className={cn(
+          'h-16 bg-surface sticky top-0 z-30 transition-[border-color] duration-150',
+          scrolled ? 'border-b border-border' : 'border-b border-transparent'
+        )}
+      >
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-stone-900 tracking-tight">
-            <span className="h-7 w-7 rounded-md bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center">
-              R
-            </span>
+          <Link to="/" className="flex items-center gap-2.5 font-semibold text-fg tracking-tight">
+            <LogoMark />
             <span>RecoverIQ</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm text-stone-600">
-            <a href="/#product" className="hover:text-stone-900 transition-colors duration-150">
+          <nav className="hidden md:flex items-center gap-6 text-sm text-fg-secondary">
+            <a
+              href="/#product"
+              className="hover:text-fg underline-offset-4 hover:underline transition-colors duration-150"
+            >
               Product
             </a>
-            <a href="/#portals" className="hover:text-stone-900 transition-colors duration-150">
+            <a
+              href="/#portals"
+              className="hover:text-fg underline-offset-4 hover:underline transition-colors duration-150"
+            >
               Portals
             </a>
-            <a href="/#how-it-works" className="hover:text-stone-900 transition-colors duration-150">
+            <a
+              href="/#how-it-works"
+              className="hover:text-fg underline-offset-4 hover:underline transition-colors duration-150"
+            >
               How it works
             </a>
+            <Link
+              to="/design"
+              className="hover:text-fg underline-offset-4 hover:underline transition-colors duration-150"
+            >
+              Design
+            </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               to="/login"
-              className="px-3.5 py-2 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 transition-colors duration-150"
+              className="px-3.5 py-2 rounded-md text-sm font-medium text-fg-secondary hover:text-fg hover:bg-subtle transition-colors duration-150"
             >
               Sign in
             </Link>
             <Link
               to="/signup"
-              className="px-3.5 py-2 rounded-lg text-sm font-medium bg-[#EA580C] text-white hover:bg-[#C2410C] transition-colors duration-150"
+              className="px-3.5 py-2 rounded-md text-sm font-medium bg-accent text-white hover:bg-accent-hover transition-colors duration-150 active:translate-y-px"
             >
               Request access
             </Link>
@@ -48,9 +77,12 @@ export function PublicShell({ children }: PublicShellProps) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-[#E7E5E4] bg-white py-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-          <p>RecoverIQ — One case. One trail. Full visibility.</p>
+      <footer className="border-t border-border bg-surface py-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-fg-muted">
+          <div className="flex items-center gap-2">
+            <LogoMark className="h-5 w-5" />
+            <span>RecoverIQ — One case. One trail. Full visibility.</span>
+          </div>
           <p>Phase 1 Skeleton · Mumbai / Thane / Raigad Pilot</p>
         </div>
       </footer>
