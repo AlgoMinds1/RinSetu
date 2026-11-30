@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { RequireRole } from './components/auth/RequireRole';
-import { PortalPlaceholder } from './components/layout/PortalPlaceholder';
 import { LandingPage } from './pages/public/LandingPage';
 import { DesignSystemPage } from './pages/public/DesignSystemPage';
 import { LoginPage } from './pages/public/LoginPage';
