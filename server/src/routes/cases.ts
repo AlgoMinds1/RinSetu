@@ -354,6 +354,10 @@ function parseCsvPayload(req: { file?: Express.Multer.File; body?: { csvText?: s
     trim: true,
   }) as Array<Record<string, string>>;
 
+  if (records.length > 500) {
+    throw new Error('CSV upload exceeds maximum limit of 500 rows per batch');
+  }
+
   const headers = records.length > 0 ? Object.keys(records[0]) : [];
   const missingColumns = REQUIRED_CSV_COLUMNS.filter((col) => !headers.includes(col));
 

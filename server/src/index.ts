@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { agentRouter } from './routes/agent.js';
 import { allocationRouter } from './routes/allocation.js';
 import { analyticsRouter } from './routes/analytics.js';
+import { auditRouter } from './routes/audit.js';
 import { authRouter } from './routes/auth.js';
 import { borrowerRouter } from './routes/borrower.js';
 import { casesRouter } from './routes/cases.js';
@@ -44,9 +45,15 @@ app.use('/api/v1/promises', promisesRouter);
 app.use('/api/v1/disputes', disputesRouter);
 app.use('/api/v1/rules', rulesRouter);
 app.use('/api/v1/analytics', analyticsRouter);
+app.use('/api/v1/audit', auditRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+});
+
+app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  void _next;
+  res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' } });
 });
 
 app.listen(config.port, () => {
