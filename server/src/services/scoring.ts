@@ -30,6 +30,17 @@ export interface RulesConfigRow {
   default_missed_emis_threshold: number;
   contact_start_hour: number;
   contact_end_hour: number;
+  alloc_weight_pin: number;
+  alloc_weight_bucket: number;
+  alloc_weight_workload: number;
+  alloc_weight_performance: number;
+  agent_capacity_limit: number;
+  distance_threshold_km: number;
+  link_expiry_hours: number;
+  promise_break_threshold: number;
+  cost_per_visit_inr: number;
+  cost_per_digital_inr: number;
+  change_reason?: string | null;
 }
 
 export function getLatestRulesConfig(): RulesConfigRow {
@@ -49,6 +60,16 @@ export function getLatestRulesConfig(): RulesConfigRow {
       default_missed_emis_threshold: 3,
       contact_start_hour: 8,
       contact_end_hour: 19,
+      alloc_weight_pin: 0.4,
+      alloc_weight_bucket: 0.25,
+      alloc_weight_workload: 0.2,
+      alloc_weight_performance: 0.15,
+      agent_capacity_limit: 25,
+      distance_threshold_km: 15,
+      link_expiry_hours: 48,
+      promise_break_threshold: 2,
+      cost_per_visit_inr: 350,
+      cost_per_digital_inr: 12,
     }
   );
 }

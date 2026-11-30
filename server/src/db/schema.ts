@@ -1,5 +1,12 @@
 import type Database from 'better-sqlite3';
 
+function ensureColumn(db: Database.Database, table: string, column: string, definition: string): void {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 export function initSchema(db: Database.Database): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -73,6 +80,9 @@ export function initSchema(db: Database.Database): void {
       agent_id TEXT NOT NULL REFERENCES users(id),
       lat REAL,
       lng REAL,
+      accuracy REAL,
+      distance_km REAL,
+      distance_flagged INTEGER NOT NULL DEFAULT 0,
       checked_in_at TEXT NOT NULL
     );
 
@@ -88,6 +98,7 @@ export function initSchema(db: Database.Database): void {
       ai_promise_date TEXT,
       ai_sentiment TEXT,
       confirmed_for_learning INTEGER NOT NULL DEFAULT 0,
+      disputed_flag INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
 
@@ -98,8 +109,12 @@ export function initSchema(db: Database.Database): void {
       token TEXT NOT NULL UNIQUE,
       otp_code TEXT NOT NULL,
       otp_verified INTEGER NOT NULL DEFAULT 0,
+      attempts INTEGER NOT NULL DEFAULT 0,
       status TEXT NOT NULL CHECK(status IN ('pending','confirmed','corrected','denied','paid_cash','unconfirmed')),
       borrower_comment TEXT,
+      claimed_amount REAL,
+      claimed_date TEXT,
+      claimed_reference TEXT,
       expires_at TEXT NOT NULL,
       responded_at TEXT,
       created_at TEXT NOT NULL
@@ -111,7 +126,7 @@ export function initSchema(db: Database.Database): void {
       agent_id TEXT REFERENCES users(id),
       promised_amount REAL NOT NULL,
       due_date TEXT NOT NULL,
-      status TEXT NOT NULL CHECK(status IN ('due','kept','broken')),
+      status TEXT NOT NULL CHECK(status IN ('open','due','kept','broken')),
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -134,7 +149,7 @@ export function initSchema(db: Database.Database): void {
       verification_id TEXT REFERENCES verifications(id),
       reason TEXT NOT NULL,
       borrower_statement TEXT,
-      status TEXT NOT NULL CHECK(status IN ('open','resolved_restored','resolved_closed')),
+      status TEXT NOT NULL CHECK(status IN ('open','in_review','resolved_borrower','resolved_agent','resolved_restored','resolved_closed')),
       resolved_by TEXT REFERENCES users(id),
       resolution_note TEXT,
       created_at TEXT NOT NULL,
@@ -145,8 +160,11 @@ export function initSchema(db: Database.Database): void {
       id TEXT PRIMARY KEY,
       case_id TEXT NOT NULL REFERENCES cases(id),
       channel TEXT NOT NULL CHECK(channel IN ('sms','whatsapp','email')),
+      type TEXT NOT NULL DEFAULT 'reminder',
       recipient_masked TEXT NOT NULL,
       body TEXT NOT NULL,
+      verification_token TEXT,
+      otp_code TEXT,
       status TEXT NOT NULL CHECK(status IN ('sent','blocked_quiet_hours')),
       created_at TEXT NOT NULL
     );
@@ -162,6 +180,17 @@ export function initSchema(db: Database.Database): void {
       default_missed_emis_threshold INTEGER NOT NULL,
       contact_start_hour INTEGER NOT NULL,
       contact_end_hour INTEGER NOT NULL,
+      alloc_weight_pin REAL NOT NULL DEFAULT 0.40,
+      alloc_weight_bucket REAL NOT NULL DEFAULT 0.25,
+      alloc_weight_workload REAL NOT NULL DEFAULT 0.20,
+      alloc_weight_performance REAL NOT NULL DEFAULT 0.15,
+      agent_capacity_limit INTEGER NOT NULL DEFAULT 25,
+      distance_threshold_km REAL NOT NULL DEFAULT 15,
+      link_expiry_hours INTEGER NOT NULL DEFAULT 48,
+      promise_break_threshold INTEGER NOT NULL DEFAULT 2,
+      cost_per_visit_inr REAL NOT NULL DEFAULT 350,
+      cost_per_digital_inr REAL NOT NULL DEFAULT 12,
+      change_reason TEXT,
       updated_by TEXT REFERENCES users(id),
       created_at TEXT NOT NULL
     );
@@ -185,4 +214,28 @@ export function initSchema(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_log(entity_type, entity_id);
     CREATE INDEX IF NOT EXISTS idx_verifications_token ON verifications(token);
   `);
+
+  // Safe migrations for existing SQLite files
+  ensureColumn(db, 'visits', 'accuracy', 'REAL');
+  ensureColumn(db, 'visits', 'distance_km', 'REAL');
+  ensureColumn(db, 'visits', 'distance_flagged', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'notes', 'disputed_flag', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'verifications', 'attempts', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'verifications', 'claimed_amount', 'REAL');
+  ensureColumn(db, 'verifications', 'claimed_date', 'TEXT');
+  ensureColumn(db, 'verifications', 'claimed_reference', 'TEXT');
+  ensureColumn(db, 'messages_simulated', 'type', "TEXT NOT NULL DEFAULT 'reminder'");
+  ensureColumn(db, 'messages_simulated', 'verification_token', 'TEXT');
+  ensureColumn(db, 'messages_simulated', 'otp_code', 'TEXT');
+  ensureColumn(db, 'rules_config', 'alloc_weight_pin', 'REAL NOT NULL DEFAULT 0.40');
+  ensureColumn(db, 'rules_config', 'alloc_weight_bucket', 'REAL NOT NULL DEFAULT 0.25');
+  ensureColumn(db, 'rules_config', 'alloc_weight_workload', 'REAL NOT NULL DEFAULT 0.20');
+  ensureColumn(db, 'rules_config', 'alloc_weight_performance', 'REAL NOT NULL DEFAULT 0.15');
+  ensureColumn(db, 'rules_config', 'agent_capacity_limit', 'INTEGER NOT NULL DEFAULT 25');
+  ensureColumn(db, 'rules_config', 'distance_threshold_km', 'REAL NOT NULL DEFAULT 15');
+  ensureColumn(db, 'rules_config', 'link_expiry_hours', 'INTEGER NOT NULL DEFAULT 48');
+  ensureColumn(db, 'rules_config', 'promise_break_threshold', 'INTEGER NOT NULL DEFAULT 2');
+  ensureColumn(db, 'rules_config', 'cost_per_visit_inr', 'REAL NOT NULL DEFAULT 350');
+  ensureColumn(db, 'rules_config', 'cost_per_digital_inr', 'REAL NOT NULL DEFAULT 12');
+  ensureColumn(db, 'rules_config', 'change_reason', 'TEXT');
 }
