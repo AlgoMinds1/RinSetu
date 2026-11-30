@@ -321,7 +321,7 @@ async function scoreSingleCase(caseId: string, actor: { id: string; name: string
 
 casesRouter.post('/:id/score', requireRole('l1_manager', 'l2_manager'), async (req, res) => {
   try {
-    const result = await scoreSingleCase(req.params.id, req.user!);
+    const result = await scoreSingleCase(String(req.params.id), req.user!);
     if (!result) {
       res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Case not found' } });
       return;
