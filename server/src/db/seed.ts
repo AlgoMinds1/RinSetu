@@ -72,7 +72,7 @@ function computeBucket(daysOverdue: number): string {
   return '90+';
 }
 
-function seed() {
+export function seedDatabase() {
   const passwordHash = bcrypt.hashSync('Password123!', 10);
   const now = new Date().toISOString();
 
@@ -377,4 +377,7 @@ function seed() {
   console.log('  /b/demo-verify-2 (OTP: 654321)');
 }
 
-seed();
+const isDirectRun = process.argv[1]?.replace(/\\/g, '/').endsWith('/seed.ts') || process.argv[1]?.replace(/\\/g, '/').endsWith('/seed.js');
+if (isDirectRun) {
+  seedDatabase();
+}

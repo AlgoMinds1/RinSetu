@@ -2,7 +2,11 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import fs from 'node:fs';
+import path from 'node:path';
 import { config } from './config.js';
+import { db } from './db/index.js';
+import { seedDatabase } from './db/seed.js';
 import { agentRouter } from './routes/agent.js';
 import { allocationRouter } from './routes/allocation.js';
 import { analyticsRouter } from './routes/analytics.js';
@@ -17,9 +21,16 @@ import { promisesRouter } from './routes/promises.js';
 import { rulesRouter } from './routes/rules.js';
 import { usersRouter } from './routes/users.js';
 
+// Auto-seed on fresh boot if database has no users (e.g. ephemeral deploy disk)
+const userCount = (db.prepare('SELECT COUNT(*) AS count FROM users').get() as { count: number }).count;
+if (userCount === 0) {
+  seedDatabase();
+}
+
 const app = express();
 
-app.use(helmet());
+app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(
   cors({
     origin: config.clientOrigin,
@@ -46,6 +57,21 @@ app.use('/api/v1/disputes', disputesRouter);
 app.use('/api/v1/rules', rulesRouter);
 app.use('/api/v1/analytics', analyticsRouter);
 app.use('/api/v1/audit', auditRouter);
+
+// Serve built React SPA in single-origin production deployments (e.g. Render / Railway)
+const clientDistCandidates = [
+  path.resolve(process.cwd(), '../client/dist'),
+  path.resolve(process.cwd(), 'client/dist'),
+];
+const clientDist = clientDistCandidates.find((p) => fs.existsSync(path.join(p, 'index.html')));
+
+if (clientDist) {
+  app.use(express.static(clientDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
