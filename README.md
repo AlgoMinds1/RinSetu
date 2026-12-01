@@ -69,6 +69,31 @@ Seeded borrower verification links:
 5. **Mismatch & Dispute:** Open `/b/demo-verify-2` (OTP `654321`) -> choose **Correct** -> case pauses -> sign in as `l2@recoveriq.in` -> **Disputes** -> open dispute -> **Resolve** with a reason.
 6. **Audit & Executive View:** Sign in as `l1@recoveriq.in` -> **Audit Log** (`/l1/audit`) -> inspect diff drawer & **Export CSV**. Sign in as `exec@recoveriq.in` -> verify updated collection rate & charts.
 
+## Deployment (Vercel + Render)
+
+### 1. Backend on Render
+Deploy using the root [`render.yaml`](render.yaml) Blueprint or create a **Web Service** manually:
+- **Root Directory:** `server`
+- **Build Command:** `npm install && npm run build`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/api/v1/health`
+- **Environment Variables:**
+  - `NODE_ENV=production`
+  - `JWT_SECRET=<random-secret>`
+  - `CLIENT_ORIGIN=https://<your-vercel-app>.vercel.app` (comma-separated if multiple)
+  - `DB_PATH=./data/recoveriq.db` (automatically seeds demo data on first boot if empty)
+
+### 2. Frontend on Vercel
+Import the repository in Vercel and configure:
+- **Root Directory:** `client`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Environment Variables:**
+  - `VITE_API_URL=https://<your-render-service>.onrender.com/api/v1`
+
+`client/vercel.json` is included for client-side SPA routing.
+
 ## Known Limits (Phase 1)
 - **Mock payments:** No real payment gateway; settlement is simulated via `POST /api/v1/payments/gateway-confirm`.
 - **Simulated messages:** SMS, WhatsApp, and OTPs are stored in `messages_simulated` and shown in-app rather than dispatched over a telecom provider.

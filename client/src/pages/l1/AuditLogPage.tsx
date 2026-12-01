@@ -17,7 +17,7 @@ import {
   Table,
   TableSkeleton,
 } from '../../components/ui';
-import { apiFetch } from '../../lib/api';
+import { API_BASE_URL, apiFetch } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { formatDateTime } from '../../lib/format';
 
@@ -101,7 +101,7 @@ export function AuditLogPage() {
     if (entityType) params.set('entity_type', entityType);
     if (from) params.set('from', from);
     if (to) params.set('to', to);
-    return `/api/v1/audit/export?${params.toString()}`;
+    return `${API_BASE_URL}/audit/export?${params.toString()}`;
   })();
 
   const handleSort = (key: string) => {

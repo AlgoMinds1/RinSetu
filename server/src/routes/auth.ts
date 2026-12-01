@@ -11,6 +11,15 @@ import { writeAuditLog } from '../utils/audit.js';
 
 export const authRouter = Router();
 
+function getAuthCookieOptions() {
+  const isProd = config.nodeEnv === 'production';
+  return {
+    httpOnly: true,
+    sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
+    secure: isProd,
+  };
+}
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: config.nodeEnv === 'production' ? 25 : 200,
@@ -81,9 +90,7 @@ authRouter.post('/login', loginLimiter, (req, res) => {
 
   const token = signAuthToken(user.id, user.role);
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: config.nodeEnv === 'production',
+    ...getAuthCookieOptions(),
     maxAge: 12 * 60 * 60 * 1000,
   });
 
@@ -164,7 +171,7 @@ authRouter.post('/logout', (req, res) => {
       // ignore invalid token on logout
     }
   }
-  res.clearCookie(AUTH_COOKIE_NAME);
+  res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
   res.json({ ok: true });
 });
 

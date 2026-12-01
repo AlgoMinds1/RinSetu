@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { config } from './config.js';
+import { db } from './db/index.js';
+import { seed } from './db/seed.js';
 import { agentRouter } from './routes/agent.js';
 import { allocationRouter } from './routes/allocation.js';
 import { analyticsRouter } from './routes/analytics.js';
@@ -19,10 +21,22 @@ import { usersRouter } from './routes/users.js';
 
 const app = express();
 
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(
   cors({
-    origin: config.clientOrigin,
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      if (config.clientOrigins.includes(normalized)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -55,6 +69,11 @@ app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   void _next;
   res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' } });
 });
+
+const userCountRow = db.prepare('SELECT COUNT(*) AS count FROM users').get() as { count: number };
+if (userCountRow.count === 0) {
+  seed();
+}
 
 app.listen(config.port, () => {
   console.log(`RecoverIQ server listening on http://localhost:${config.port}`);
