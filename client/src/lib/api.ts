@@ -9,7 +9,14 @@ export class ApiError extends Error {
   }
 }
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
+
+// Render/Vercel environment settings are sometimes entered as the API origin
+// without its versioned route prefix. The server mounts every endpoint at
+// /api/v1, so add that prefix when the configured value is only an origin.
+export const API_BASE_URL = /^https?:\/\/[^/]+$/i.test(configuredApiUrl)
+  ? `${configuredApiUrl}/api/v1`
+  : configuredApiUrl;
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isFormData = init.body instanceof FormData;
