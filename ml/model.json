@@ -1,0 +1,35 @@
+{
+  "model": "logistic_regression",
+  "target": "paid_or_regularized_within_observation_window",
+  "features": [
+    "days_overdue",
+    "missed_emis",
+    "overdue_amount_inr",
+    "broken_promises"
+  ],
+  "weights": [
+    -1.3166886139862768,
+    -0.7678884574172508,
+    -0.1171757500987225,
+    -0.9735493229929658
+  ],
+  "bias": 1.3602286475275283,
+  "normalization": {
+    "days_overdue": 150,
+    "missed_emis": 6,
+    "overdue_amount_inr": 100000,
+    "broken_promises": 4
+  },
+  "training_data": {
+    "source": "synthetic",
+    "rows": 3000,
+    "seed": 20261201
+  },
+  "validation": {
+    "split": "random 80/20 holdout",
+    "rows": 600,
+    "accuracy": 0.6667,
+    "positive_rate": 0.6017
+  },
+  "warning": "Synthetic-data benchmark only; do not interpret as real-world predictive accuracy."
+}
