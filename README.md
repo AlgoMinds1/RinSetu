@@ -74,7 +74,7 @@ Seeded borrower verification links:
 ### 1. Backend on Render
 Deploy using the root [`render.yaml`](render.yaml) Blueprint or create a **Web Service** manually:
 - **Root Directory:** `server`
-- **Build Command:** `npm install --include=dev && npm run build`
+- **Build Command:** `npm ci --include=dev && npm run build`
 - **Start Command:** `npm start`
 - **Health Check Path:** `/api/v1/health`
 - **Environment Variables:**
@@ -84,11 +84,7 @@ Deploy using the root [`render.yaml`](render.yaml) Blueprint or create a **Web S
   - `DB_PATH=./data/recoveriq.db` (automatically seeds demo data on first boot if empty)
 
 ### 2. Frontend on Vercel
-Import the repository in Vercel and configure:
-- **Root Directory:** `client`
-- **Framework Preset:** `Vite`
-- **Build Command:** `npm run build`
-- **Output Directory:** `dist`
+Import the repository in Vercel. The root `vercel.json` builds the client and publishes `client/dist` when the project root is the repository. If you set Vercel’s **Root Directory** to `client`, use the included `client/vercel.json`, **Build Command** `npm run build`, and **Output Directory** `dist`.
 - **Environment Variables:**
   - `VITE_API_URL=https://<your-render-service>.onrender.com/api/v1`
 
