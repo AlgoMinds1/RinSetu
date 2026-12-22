@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
@@ -22,7 +23,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-ink/35"
       onClick={(e) => {
@@ -49,8 +50,11 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto">{children}</div>
+        <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5 overflow-y-auto min-w-0">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

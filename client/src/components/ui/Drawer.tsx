@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface DrawerProps {
@@ -20,7 +21,7 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex justify-end bg-ink/35"
       onClick={(e) => {
@@ -46,6 +47,7 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

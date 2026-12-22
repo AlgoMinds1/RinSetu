@@ -19,12 +19,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {label}
           </label>
         )}
-        <div className="relative">
+        <div className="relative min-w-0">
           <input
             id={inputId}
             ref={ref}
             className={cn(
-              'w-full h-10 px-3 rounded-sm bg-surface border text-sm text-fg placeholder:text-fg-muted transition-[border-color,box-shadow] duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-accent-border',
+              'block w-full min-w-0 max-w-full h-10 px-3 rounded-sm bg-surface border text-sm text-fg placeholder:text-fg-muted transition-[border-color,box-shadow] duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-accent-border',
+              props.type === 'date' || props.type === 'time' || props.type === 'datetime-local'
+                ? 'appearance-none'
+                : '',
               rightSlot ? 'pr-10' : '',
               error
                 ? 'border-danger-dot focus:border-danger-text focus:ring-danger-border'
