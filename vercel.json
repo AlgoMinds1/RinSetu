@@ -2,14 +2,18 @@
   "installCommand": "npm install --include=dev --prefix client",
   "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://recoveriq-api.onrender.com/api/$1"
+      "src": "/api/v1/(.*)",
+      "dest": "$VITE_API_URL/$1",
+      "env": ["VITE_API_URL"]
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }
