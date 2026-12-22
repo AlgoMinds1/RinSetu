@@ -9,7 +9,9 @@ export class ApiError extends Error {
   }
 }
 
-const configuredApiUrl = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
+// Production uses Vercel's same-origin proxy so browsers that restrict
+// third-party cookies (notably mobile Safari) can keep the auth session.
+const configuredApiUrl = (import.meta.env.PROD ? '/api/v1' : import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
 
 // Render/Vercel environment settings are sometimes entered as the API origin
 // without its versioned route prefix. The server mounts every endpoint at

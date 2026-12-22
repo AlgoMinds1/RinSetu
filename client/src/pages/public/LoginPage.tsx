@@ -26,7 +26,7 @@ const DEMO_ACCOUNTS = [
 export function LoginPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { refetchUser } = useAuth();
+  const { setUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
 
@@ -49,7 +49,7 @@ export function LoginPage() {
         method: 'POST',
         body: JSON.stringify(values),
       });
-      await refetchUser();
+      setUser(res.user);
       toast(`Signed in as ${res.user.name}`, 'success');
       navigate(roleHomePath(res.user.role), { replace: true });
     } catch (err) {

@@ -16,6 +16,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   refetchUser: () => Promise<void>;
+  setUser: (user: AuthUser) => void;
   logout: () => Promise<void>;
 }
 
@@ -61,8 +62,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await refetch();
   };
 
+  const setUser = (user: AuthUser) => {
+    queryClient.setQueryData(['auth', 'me'], user);
+  };
+
   return (
-    <AuthContext.Provider value={{ user: data ?? null, isLoading, refetchUser, logout }}>
+    <AuthContext.Provider value={{ user: data ?? null, isLoading, refetchUser, setUser, logout }}>
       {children}
     </AuthContext.Provider>
   );
