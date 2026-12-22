@@ -86,7 +86,7 @@ Deploy using the root [`render.yaml`](render.yaml) Blueprint or create a **Web S
 ### 2. Frontend on Vercel
 Import the repository in Vercel. The root `vercel.json` builds the client and publishes `client/dist` when the project root is the repository. If you set Vercel’s **Root Directory** to `client`, use the included `client/vercel.json`, **Build Command** `npm run build`, and **Output Directory** `dist`.
 - **Environment Variables:**
-  - `VITE_API_URL=https://<your-render-service>.onrender.com/api/v1`
+  - Leave `VITE_API_URL` unset to use the same-origin `/api/v1` proxy. The included Vercel rewrites forward API requests to `https://recoveriq-api.onrender.com`, which keeps staff session cookies first-party in mobile Safari.
 
 `client/vercel.json` is included for client-side SPA routing.
 
